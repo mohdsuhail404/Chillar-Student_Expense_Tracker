@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chillar - A premium, interactive, student-focused expense tracker, roommate bill splitter, and savings goals vault.">
+  <title>Chillar | Student Expense & Budget Tracker</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ==================== AUTHENTICATION GATE VIEW ==================== -->
+  <div class="auth-container" id="auth-view">
+    <div class="auth-card glass">
+      <div class="auth-brand">
+        <span class="material-symbols-outlined brand-icon">savings</span>
+        <h2>Chillar</h2>
+      </div>
+      <p class="auth-subtitle">Track. Split. Save. Spend Smart.</p>
+      
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="tab-login-btn">Sign In</button>
+        <button class="auth-tab-btn" id="tab-register-btn">Create Account</button>
+      </div>
+
+      <!-- Login form -->
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="login-username">Username or Email</label>
+          <input type="text" id="login-username" placeholder="Enter username or email..." required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <div class="auth-error-msg hide" id="login-error-msg">Invalid username or password.</div>
+        <button type="submit" class="btn btn-primary w-100 modal-action-btn">Sign In to Dashboard</button>
+      </form>
+
+      <!-- Registration form -->
+      <form id="register-form" class="auth-form hide">
+        <div class="form-group">
+          <label for="register-email">Email Address</label>
+          <input type="email" id="register-email" placeholder="e.g. student@gmail.com, student@university.edu" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="register-username">Choose Username</label>
+          <input type="text" id="register-username" placeholder="Minimum 3 characters" required autocomplete="username">
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="register-password">Password</label>
+            <input type="password" id="register-password" placeholder="Min. 8 chars" required autocomplete="new-password">
+          </div>
+          <div class="form-group col-6">
+            <label for="register-confirm-password">Confirm</label>
+            <input type="password" id="register-confirm-password" placeholder="Re-enter password" required autocomplete="new-password">
+          </div>
+        </div>
+
+        <small class="form-hint" style="margin-top:-8px; margin-bottom:8px; line-height:1.45; text-align: left;">
+          <strong>Account security rules:</strong><br>
+          • Username: Alphanumeric, dot (<code>.</code>), and underscore (<code>_</code>) only.<br>
+          • Email: Valid provider (Gmail, Outlook, Yahoo, or student .edu email).<br>
+          • Password: Min. 8 chars, must include: uppercase, lowercase, number, and special char.
+        </small>
+
+        <div class="auth-error-msg hide" id="register-error-msg">Passwords do not match.</div>
+        <button type="submit" class="btn btn-primary w-100 modal-action-btn">Create Free Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN DASHBOARD CONTAINER ==================== -->
+  <div class="app-container hide" id="app-view">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="material-symbols-outlined brand-icon">savings</span>
+        <h1>Chillar</h1>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="dashboard">
+          <span class="material-symbols-outlined">dashboard</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-btn" data-tab="transactions">
+          <span class="material-symbols-outlined">receipt_long</span>
+          <span>Transactions</span>
+        </button>
+        <button class="nav-btn" data-tab="budget">
+          <span class="material-symbols-outlined">account_balance_wallet</span>
+          <span>Budgets</span>
+        </button>
+        <button class="nav-btn" data-tab="splitter">
+          <span class="material-symbols-outlined">groups</span>
+          <span>Bill Splitter</span>
+        </button>
+        <button class="nav-btn" data-tab="savings">
+          <span class="material-symbols-outlined">ads_click</span>
+          <span>Savings Goals</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile" id="profile-trigger-btn" title="View Profile & Settings">
+          <div class="avatar" id="user-avatar">SG</div>
+          <div class="user-info">
+            <p class="user-name" id="user-name-lbl">Scholar Spender</p>
+            <p class="user-role" id="user-role-lbl">Sophomore</p>
+          </div>
+          <!-- Sign out action -->
+          <button id="logout-btn" class="btn-logout" title="Sign Out" aria-label="Sign Out">
+            <span class="material-symbols-outlined">logout</span>
+          </button>
+        </div>
+        
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme">
+          <span class="material-symbols-outlined light-icon">light_mode</span>
+          <span class="material-symbols-outlined dark-icon">dark_mode</span>
+          <span class="toggle-text">Toggle Theme</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top header bar -->
+      <header class="top-header">
+        <div class="welcome-section">
+          <h2 id="dashboard-welcome">Welcome back, Scholar!</h2>
+          <p id="current-date">Sunday, June 21, 2026</p>
+        </div>
+        
+        <div class="header-actions">
+          <button class="btn btn-primary btn-icon" id="quick-add-btn">
+            <span class="material-symbols-outlined">add</span>
+            <span>Quick Log</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="dashboard" class="tab-pane active">
+        <!-- Metric Cards Grid -->
+        <div class="metrics-grid">
+          <div class="metric-card glass">
+            <div class="metric-header">
+              <span class="metric-title">Available Cash</span>
+              <span class="material-symbols-outlined metric-icon accent-blue">payments</span>
+            </div>
+            <h3 class="metric-val" id="metric-balance">$0.00</h3>
+            <span class="metric-sub" id="metric-balance-change">Remaining in budget</span>
+          </div>
+
+          <div class="metric-card glass">
+            <div class="metric-header">
+              <span class="metric-title">Total Income</span>
+              <span class="material-symbols-outlined metric-icon accent-green">trending_up</span>
+            </div>
+            <h3 class="metric-val" id="metric-income">$0.00</h3>
+            <span class="metric-sub" id="metric-income-sub">This calendar month</span>
+          </div>
+
+          <div class="metric-card glass">
+            <div class="metric-header">
+              <span class="metric-title">Total Expenses</span>
+              <span class="material-symbols-outlined metric-icon accent-red">trending_down</span>
+            </div>
+            <h3 class="metric-val" id="metric-expenses">$0.00</h3>
+            <span class="metric-sub" id="metric-expenses-sub">This calendar month</span>
+          </div>
+
+          <div class="metric-card glass">
+            <div class="metric-header">
+              <span class="metric-title">Wants vs. Needs Ratio</span>
+              <span class="material-symbols-outlined metric-icon accent-purple">psychology</span>
+            </div>
+            <h3 class="metric-val" id="metric-wants-needs">0% / 0%</h3>
+            <span class="metric-sub">Wants / Needs percentage</span>
+          </div>
+        </div>
+
+        <!-- Charts & Insights Grid -->
+        <div class="dashboard-charts-grid">
+          <!-- Main Chart: Spending Trend -->
+          <div class="chart-card glass span-2">
+            <div class="chart-card-header">
+              <h3>Spending Trend (Last 7 Days)</h3>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot bg-red"></span>Expenses</span>
+                <span class="legend-item"><span class="legend-dot bg-green"></span>Income</span>
+              </div>
+            </div>
+            <div class="chart-container" id="trend-chart-container">
+              <svg id="trend-svg" class="dynamic-chart" width="100%" height="100%"></svg>
+            </div>
+          </div>
+
+          <!-- Donut Chart: Categories Breakdown -->
+          <div class="chart-card glass">
+            <div class="chart-card-header">
+              <h3>Category Share</h3>
+            </div>
+            <div class="chart-container donut-layout">
+              <div class="donut-chart-wrapper">
+                <svg id="category-donut-svg" width="160" height="160" viewBox="0 0 160 160"></svg>
+                <div class="donut-center-text">
+                  <span class="label">Top Category</span>
+                  <span class="value" id="top-category-lbl">None</span>
+                </div>
+              </div>
+              <ul class="donut-legend" id="category-legend-list">
+                <!-- Dynamically loaded list -->
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-double-row">
+          <!-- Smart Heuristics Insights Panel -->
+          <div class="insights-card glass">
+            <h3><span class="material-symbols-outlined insight-header-icon">tips_and_updates</span> Smart Insights & Alerts</h3>
+            <div class="insights-list" id="insights-container">
+              <!-- Dynamically populated insights cards -->
+            </div>
+          </div>
+
+          <!-- Quick Recent Transactions -->
+          <div class="recent-transactions glass">
+            <div class="section-header">
+              <h3>Recent Transactions</h3>
+              <button class="btn btn-link btn-view-all" data-tab-goto="transactions">View All</button>
+            </div>
+            <div class="recent-list" id="recent-transactions-list">
+              <!-- Dynamically rendered list of last 4 transactions -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TRANSACTIONS -->
+      <section id="transactions" class="tab-pane">
+        <div class="glass section-card">
+          <div class="section-card-header responsive-flex">
+            <h2>Transaction Ledger</h2>
+            <button class="btn btn-primary btn-icon" id="add-transaction-btn">
+              <span class="material-symbols-outlined">add</span>
+              <span>Add Transaction</span>
+            </button>
+          </div>
+
+          <!-- Filtering & Toolbar -->
+          <div class="toolbar glass-inset">
+            <div class="toolbar-search">
+              <span class="material-symbols-outlined search-icon">search</span>
+              <input type="text" id="tx-search-input" placeholder="Search descriptions...">
+            </div>
+            <div class="toolbar-filters">
+              <select id="tx-filter-type">
+                <option value="all">All Types</option>
+                <option value="expense">Expenses Only</option>
+                <option value="income">Income Only</option>
+              </select>
+              <select id="tx-filter-category">
+                <option value="all">All Categories</option>
+                <!-- JS Populated -->
+              </select>
+              <select id="tx-sort-by">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="amount-desc">Amount: High to Low</option>
+                <option value="amount-asc">Amount: Low to High</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Transaction Ledger Table/List -->
+          <div class="ledger-container">
+            <div class="ledger-header">
+              <div class="col-date">Date</div>
+              <div class="col-desc">Description</div>
+              <div class="col-cat">Category</div>
+              <div class="col-class">Needs/Wants</div>
+              <div class="col-amount">Amount</div>
+              <div class="col-actions">Actions</div>
+            </div>
+            <div class="ledger-rows" id="ledger-rows-list">
+              <!-- Dynamically injected rows -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BUDGETS -->
+      <section id="budget" class="tab-pane">
+        <div class="budget-setup-grid">
+          <!-- Total budget limits settings -->
+          <div class="glass section-card budget-settings-card">
+            <h2>Monthly Spend Limits</h2>
+            <p class="section-desc">Manage your monthly spend allowance. We will track your expenditures against these targets in real time.</p>
+            
+            <form id="budget-limits-form" class="budget-form">
+              <div class="form-group">
+                <label for="global-budget-input">Global Monthly Budget</label>
+                <div class="input-with-symbol">
+                  <span class="currency-symbol dynamic-currency-lbl">$</span>
+                  <input type="number" id="global-budget-input" min="0" step="0.01" required placeholder="e.g. 1200">
+                </div>
+                <small class="form-hint">Your overall monthly spending allowance.</small>
+              </div>
+
+              <hr class="form-divider">
+
+              <h3>Category Budgets</h3>
+              <p class="form-desc-small">Distribute limits to specific categories. Leave blank for unmonitored limits.</p>
+              
+              <div class="category-inputs-grid" id="category-budget-inputs">
+                <!-- Dynamically loaded category input fields -->
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100">Save Budget Setup</button>
+            </form>
+          </div>
+
+          <!-- Budget Progress Meter -->
+          <div class="glass section-card budget-meter-card">
+            <h2>Budget Utilization</h2>
+            <div class="global-progress-container">
+              <div class="global-progress-header">
+                <div>
+                  <span class="label">Total Spent Status</span>
+                  <h3 id="budget-ratio-text">$0 / $0</h3>
+                </div>
+                <span class="percentage-badge" id="budget-percentage-badge">0%</span>
+              </div>
+              <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="global-budget-progress-bar" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="category-progress-list" id="category-progress-container">
+              <!-- Dynamically rendered list of progress bars -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BILL SPLITTER -->
+      <section id="splitter" class="tab-pane">
+        <div class="splitter-layout">
+          <!-- Setup panel -->
+          <div class="glass section-card bill-setup-card">
+            <h2>Roommate Bill Splitter</h2>
+            <p class="section-desc">Split utilities, dining, groceries, or gas with roommates easily. Supports multi-payer inputs and unequal splits.</p>
+            
+            <form id="bill-splitter-form">
+              <div class="form-group">
+                <label for="bill-name">Bill Description</label>
+                <input type="text" id="bill-name" placeholder="e.g., Internet, Grocery Run, Electricity" required>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="bill-total-amount">Total Amount</label>
+                  <div class="input-with-symbol">
+                    <span class="currency-symbol dynamic-currency-lbl">$</span>
+                    <input type="number" id="bill-total-amount" min="0" step="0.01" placeholder="0.00" required>
+                  </div>
+                </div>
+                <div class="form-group col-6">
+                  <label for="bill-payer">Who Paid?</label>
+                  <input type="text" id="bill-payer" placeholder="e.g., Alex" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Roommates (Comma separated names)</label>
+                <input type="text" id="bill-members" placeholder="e.g., Alex, Taylor, Jordan, Jamie" required>
+                <small class="form-hint">Make sure to include the payer if they are also splitting the bill.</small>
+              </div>
+
+              <div class="form-group">
+                <label for="split-method">Split Method</label>
+                <select id="split-method">
+                  <option value="equal">Equally (Even Split)</option>
+                  <option value="unequal">Unequally (Custom Percentages)</option>
+                </select>
+              </div>
+
+              <!-- Custom percentages wrapper (hidden initially) -->
+              <div id="unequal-splits-wrapper" class="unequal-splits-container hide">
+                <h4>Custom Percentages</h4>
+                <div id="custom-percentage-inputs">
+                  <!-- JS Populated inputs per roommate -->
+                </div>
+                <div class="percentage-sum-status" id="percentage-sum-status">
+                  Sum: <span id="percent-sum-val">0</span>% (Must equal 100%)
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100">Calculate Balance Split</button>
+            </form>
+          </div>
+
+          <!-- Results panel -->
+          <div class="glass section-card bill-results-card">
+            <h2>Split Summary</h2>
+            <div class="empty-state" id="splitter-empty-state">
+              <span class="material-symbols-outlined empty-icon">group_work</span>
+              <p>Calculate a split on the left to see instructions on who owes what.</p>
+            </div>
+            
+            <div class="splitter-results-content hide" id="splitter-results">
+              <div class="bill-info-header">
+                <h3 id="result-bill-name">Wi-Fi Bill</h3>
+                <span class="price-tag" id="result-bill-total">$0.00</span>
+              </div>
+              <p class="split-desc-txt">Paid by <strong id="result-bill-payer">Alex</strong>. Shared amongst <span id="result-bill-count">0</span> roommates.</p>
+              
+              <div class="shares-list" id="shares-list-container">
+                <!-- Dynamically loaded splits -->
+              </div>
+
+              <div class="shareable-output-card glass-inset">
+                <div class="output-header">
+                  <span>Shareable Text</span>
+                  <button class="btn btn-link btn-copy" id="copy-split-btn">
+                    <span class="material-symbols-outlined">content_copy</span>
+                    <span>Copy Text</span>
+                  </button>
+                </div>
+                <pre class="shareable-text" id="shareable-split-text"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SAVINGS GOALS -->
+      <section id="savings" class="tab-pane">
+        <div class="glass section-card">
+          <div class="section-card-header responsive-flex">
+            <div>
+              <h2>Savings Vault</h2>
+              <p class="section-desc">Create saving milestones (e.g. spring break, buying books, buying a console) and allocate funds from your cash flow.</p>
+            </div>
+            <button class="btn btn-primary btn-icon" id="add-goal-btn">
+              <span class="material-symbols-outlined">add</span>
+              <span>New Goal</span>
+            </button>
+          </div>
+
+          <!-- Goals Cards Grid -->
+          <div class="goals-grid" id="savings-goals-grid">
+            <!-- Dynamically populated cards -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: PROFILE & SETTINGS -->
+      <section id="profile" class="tab-pane">
+        <div class="budget-setup-grid">
+          <!-- Profile details card -->
+          <div class="glass section-card">
+            <h2>Scholar Profile</h2>
+            <p class="section-desc">Your Chillar academic account credentials.</p>
+            
+            <div style="margin-top:24px; display:flex; flex-direction:column; gap:20px;">
+              <div style="display:flex; align-items:center; gap:20px;">
+                <div class="avatar" id="settings-user-avatar" style="width:60px; height:60px; font-size:24px; border-radius: 50%;">SG</div>
+                <div>
+                  <h3 id="settings-user-name" style="font-size:20px;">Scholar</h3>
+                  <p style="color:var(--text-muted); font-size:13px;">Student Account Status: Active</p>
+                </div>
+              </div>
+              <hr class="form-divider" style="margin:12px 0;">
+              
+              <!-- Editable biography -->
+              <div class="form-group">
+                <label for="settings-user-bio">Scholar Biography</label>
+                <input type="text" id="settings-user-bio" placeholder="e.g. Computer Science Major, Loves Hiking">
+              </div>
+
+              <!-- Academic Year Selector -->
+              <div class="form-group">
+                <label for="settings-user-year">Academic Year</label>
+                <select id="settings-user-year">
+                  <option value="Freshman">Freshman</option>
+                  <option value="Sophomore">Sophomore</option>
+                  <option value="Junior">Junior</option>
+                  <option value="Senior">Senior</option>
+                  <option value="Graduate Student">Graduate Student</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <!-- Avatar Customization -->
+              <div class="form-group">
+                <label>Choose Avatar Icon</label>
+                <div class="avatar-emoji-selector" style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap; background: var(--glass-inset); padding: 10px; border-radius: var(--border-radius-md); border: 1px solid var(--border-color);">
+                  <button type="button" class="emoji-btn" data-emoji="🎓" title="Graduation Cap">🎓</button>
+                  <button type="button" class="emoji-btn" data-emoji="💻" title="Laptop">💻</button>
+                  <button type="button" class="emoji-btn" data-emoji="📚" title="Books">📚</button>
+                  <button type="button" class="emoji-btn" data-emoji="☕" title="Coffee">☕</button>
+                  <button type="button" class="emoji-btn" data-emoji="🍕" title="Pizza">🍕</button>
+                  <button type="button" class="emoji-btn" data-emoji="🚀" title="Rocket">🚀</button>
+                  <button type="button" class="emoji-btn" data-emoji="🎮" title="Controller">🎮</button>
+                  <button type="button" class="emoji-btn" data-emoji="💰" title="Cash Bag">💰</button>
+                  <button type="button" class="emoji-btn" data-emoji="🎨" title="Palette">🎨</button>
+                  <button type="button" class="emoji-btn" data-emoji="🧪" title="Science">🧪</button>
+                  <button type="button" class="emoji-btn" data-emoji="🏈" title="Football">🏈</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Email Address</label>
+                <input type="text" id="settings-user-email" readonly style="opacity:0.7; cursor:not-allowed;">
+              </div>
+              <div class="form-group">
+                <label>Registered Date</label>
+                <input type="text" id="settings-user-date" readonly style="opacity:0.7; cursor:not-allowed;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Preferences and Actions card -->
+          <div class="glass section-card">
+            <h2>Dashboard Settings</h2>
+            <p class="section-desc">Configure dashboard parameters and workspace data.</p>
+            
+            <div style="margin-top:24px; display:flex; flex-direction:column; gap:24px;">
+              <!-- Currency selector -->
+              <div class="form-group">
+                <label for="currency-selector">Preferred Currency</label>
+                <select id="currency-selector">
+                  <option value="USD">USD ($) - US Dollar</option>
+                  <option value="INR">INR (₹) - Indian Rupee</option>
+                  <option value="EUR">EUR (€) - Euro</option>
+                  <option value="GBP">GBP (£) - British Pound</option>
+                  <option value="CAD">CAD (C$) - Canadian Dollar</option>
+                </select>
+                <small class="form-hint">Changes currency descriptors on all charts, metrics, inputs, and split balances.</small>
+              </div>
+
+              <!-- Accent color customization -->
+              <div class="form-group">
+                <label>Workspace Theme Accent</label>
+                <div class="color-palette-selector" style="display:flex; gap:12px; margin-top:6px;">
+                  <button class="color-dot active" data-hue="250" style="background:hsl(250,85%,62%);" title="Indigo"></button>
+                  <button class="color-dot" data-hue="210" style="background:hsl(210,85%,55%);" title="Oceanic Blue"></button>
+                  <button class="color-dot" data-hue="150" style="background:hsl(150,84%,40%);" title="Emerald Green"></button>
+                  <button class="color-dot" data-hue="340" style="background:hsl(340,84%,58%);" title="Crimson Rose"></button>
+                  <button class="color-dot" data-hue="38" style="background:hsl(38,92%,50%);" title="Sunset Gold"></button>
+                </div>
+                <small class="form-hint">Updates the main visual highlight accent across the interface.</small>
+              </div>
+
+              <hr class="form-divider" style="margin:8px 0;">
+
+              <!-- Data Management -->
+              <div>
+                <h3 style="font-size:16px; margin-bottom:12px;">Workspace Maintenance</h3>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                  <button class="btn btn-secondary" id="btn-load-demo" style="flex:1; min-width:180px;">
+                    <span class="material-symbols-outlined" style="font-size:18px;">download</span>
+                    <span>Import Demo Dataset</span>
+                  </button>
+                  <button class="btn btn-danger" id="btn-clear-data" style="flex:1; min-width:180px;">
+                    <span class="material-symbols-outlined" style="font-size:18px;">restart_alt</span>
+                    <span>Reset Account Ledger</span>
+                  </button>
+                </div>
+                <small class="form-hint" style="display:block; margin-top:8px;">Resetting will wipe your transaction log, goals, and customized budgets for this account.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- ==================== MODAL OVERLAYS ==================== -->
+  
+  <!-- Add/Edit Transaction Modal -->
+  <div class="modal-overlay" id="transaction-modal">
+    <div class="modal-window glass">
+      <div class="modal-header">
+        <h3 id="tx-modal-title">Log Transaction</h3>
+        <button class="btn-close" id="tx-modal-close" aria-label="Close modal">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <form id="transaction-form" class="modal-body">
+        <input type="hidden" id="tx-edit-id">
+        
+        <div class="form-group">
+          <label for="tx-description">Description / Title</label>
+          <input type="text" id="tx-description" placeholder="e.g. Campus Cafeteria, Rent, Part-time pay" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="tx-amount">Amount</label>
+            <div class="input-with-symbol">
+              <span class="currency-symbol dynamic-currency-lbl">$</span>
+              <input type="number" id="tx-amount" min="0.01" step="0.01" required placeholder="0.00">
+            </div>
+          </div>
+          <div class="form-group col-6">
+            <label for="tx-type">Type</label>
+            <select id="tx-type" required>
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="tx-category">Category</label>
+            <select id="tx-category" required>
+              <!-- JS Populated based on categories structure -->
+            </select>
+          </div>
+          <div class="form-group col-6">
+            <label for="tx-date">Date</label>
+            <input type="date" id="tx-date" required>
+          </div>
+        </div>
+
+        <div class="form-group" id="tx-classification-group">
+          <label>Classification (Behavioral tracking)</label>
+          <div class="radio-toggle-group">
+            <input type="radio" name="tx-classification" id="class-need" value="need" checked>
+            <label for="class-need" class="radio-label">
+              <span class="material-symbols-outlined">verified</span>
+              <span>Need (Essential)</span>
+            </label>
+            <input type="radio" name="tx-classification" id="class-want" value="want">
+            <label for="class-want" class="radio-label">
+              <span class="material-symbols-outlined">stars</span>
+              <span>Want (Discretionary)</span>
+            </label>
+          </div>
+          <small class="form-hint">Track standard needs (rent, bills, groceries) vs. wants (concerts, games, takeaways).</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 modal-action-btn">Save Log Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Savings Goals Modal -->
+  <div class="modal-overlay" id="goal-modal">
+    <div class="modal-window glass">
+      <div class="modal-header">
+        <h3 id="goal-modal-title">Create Savings Goal</h3>
+        <button class="btn-close" id="goal-modal-close" aria-label="Close modal">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <form id="goal-form" class="modal-body">
+        <div class="form-group">
+          <label for="goal-name">Goal Name</label>
+          <input type="text" id="goal-name" placeholder="e.g. New Laptop, Summer Vacation" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="goal-target">Target Amount</label>
+            <div class="input-with-symbol">
+              <span class="currency-symbol dynamic-currency-lbl">$</span>
+              <input type="number" id="goal-target" min="1" step="1" required placeholder="500">
+            </div>
+          </div>
+          <div class="form-group col-6">
+            <label for="goal-date">Target Date</label>
+            <input type="date" id="goal-date" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="goal-initial">Initial Deposit (Optional)</label>
+          <div class="input-with-symbol">
+            <span class="currency-symbol dynamic-currency-lbl">$</span>
+            <input type="number" id="goal-initial" min="0" value="0" step="1">
+          </div>
+          <small class="form-hint">Allocate cash from your current balance to fund this goal immediately.</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 modal-action-btn">Activate Savings Target</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Deposit/Withdraw Goal Modal -->
+  <div class="modal-overlay" id="goal-fund-modal">
+    <div class="modal-window glass modal-small">
+      <div class="modal-header">
+        <h3 id="fund-modal-title">Transfer Funds</h3>
+        <button class="btn-close" id="fund-modal-close" aria-label="Close modal">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <form id="goal-fund-form" class="modal-body">
+        <input type="hidden" id="fund-goal-id">
+        <input type="hidden" id="fund-action-type"> <!-- deposit or withdraw -->
+        
+        <p class="fund-context" id="fund-context-text">Goal: New Laptop ($200 / $1000)</p>
+        
+        <div class="form-group">
+          <label for="fund-amount" id="fund-amount-label">Transfer Amount</label>
+          <div class="input-with-symbol">
+            <span class="currency-symbol dynamic-currency-lbl">$</span>
+            <input type="number" id="fund-amount" min="1" step="1" required placeholder="50">
+          </div>
+          <small class="form-hint" id="fund-available-hint">Available cash: $250.00</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 modal-action-btn" id="fund-submit-btn">Transfer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript Application Entry -->
+  <script src="app.js"></script>
+</body>
+</html>
