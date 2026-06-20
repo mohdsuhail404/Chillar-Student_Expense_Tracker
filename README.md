@@ -1,5 +1,5 @@
 [README.md](https://github.com/user-attachments/files/29167330/README.md)
-# 🪙 Chillar - Premium Student Expense & Budget Tracker
+# 💲 Chillar - Premium Student Expense & Budget Tracker
 
 Chillar is a stunning, high-performance, and responsive client-side Single-Page Application (SPA) designed specifically for students to manage budgets, divide shared expenses, track savings milestones, and gain financial clarity. 
 
